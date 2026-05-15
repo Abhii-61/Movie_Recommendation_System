@@ -1,93 +1,120 @@
-# app.py
-
 import streamlit as st
 import requests
-from model import recommend_movies, similarity_df, top_movies
+from model import recommend_movies, similarity_df
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="Movie Recommendation System",
+    page_title="Movie Recommender",
     page_icon="🎬",
     layout="wide"
 )
 
-# ---------------- CUSTOM CSS ----------------
+# ---------------- CSS ----------------
 st.markdown("""
 <style>
 
-.main {
-    background-color: #0E1117;
+/* App Background */
+.stApp {
+    background-color: #141414;
     color: white;
 }
 
-.stButton>button {
+/* Main Title */
+.title {
+    font-size: 55px;
+    font-weight: 700;
+    color: #E50914;
+    margin-bottom: 5px;
+    font-family: sans-serif;
+}
+
+/* Subtitle */
+.subtitle {
+    color: #B3B3B3;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+/* Selectbox */
+div[data-baseweb="select"] > div {
+    background-color: #2b2b2b;
+    color: white;
+    border: none;
+}
+
+/* Button */
+.stButton > button {
     background-color: #E50914;
     color: white;
-    border-radius: 8px;
-    height: 3em;
+    border: none;
+    height: 50px;
     width: 100%;
+    border-radius: 5px;
     font-size: 18px;
+    font-weight: bold;
 }
 
-.stSelectbox {
-    color: black;
+/* Button Hover */
+.stButton > button:hover {
+    background-color: #b20710;
+    color: white;
+}
+
+/* Movie Title */
+.movie-name {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 10px;
+    color: white;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 # ---------------- TITLE ----------------
-st.title("🎬 AI Movie Recommendation System")
-
-st.write(
-    "Get personalized movie recommendations using "
-    "Collaborative Filtering and Machine Learning 🚀"
+st.markdown(
+    '<div class="title">🎬 MOVIE RECOMMENDATION SYSTEM</div>',
+    unsafe_allow_html=True
 )
 
-# ---------------- SIDEBAR ----------------
-st.sidebar.title("📌 About Project")
+st.markdown(
+    '<div class="subtitle">'
+    'AI-powered movie recommendations'
+    '</div>',
+    unsafe_allow_html=True
+)
 
-st.sidebar.write("""
-This project uses:
-
-✅ Collaborative Filtering  
-✅ Cosine Similarity  
-✅ User-Item Matrix  
-✅ Machine Learning  
-✅ Streamlit Web App
-""")
-
-st.sidebar.subheader("⭐ Top Rated Movies")
-
-for movie in top_movies.index:
-    st.sidebar.write(movie)
-
-# ---------------- FETCH POSTER FUNCTION ----------------
+# ---------------- FETCH POSTER ----------------
 def fetch_poster(movie_name):
 
-    api_key = "YOUR_TMDB_API_KEY"
+    api_key = "e2beebf6293a79bf9c1aa2567d3fea5f"
+
+    clean_name = movie_name.split('(')[0].strip()
 
     url = (
         f"https://api.themoviedb.org/3/search/movie"
-        f"?api_key={api_key}&query={movie_name}"
+        f"?api_key={api_key}&query={clean_name}"
     )
 
-    response = requests.get(url)
+    try:
 
-    data = response.json()
+        response = requests.get(url)
+        data = response.json()
 
-    if data['results']:
+        if 'results' in data and len(data['results']) > 0:
 
-        poster_path = data['results'][0]['poster_path']
+            poster_path = data['results'][0].get('poster_path')
 
-        if poster_path:
+            if poster_path:
 
-            full_path = (
-                "https://image.tmdb.org/t/p/w500/"
-                + poster_path
-            )
+                return (
+                    "https://image.tmdb.org/t/p/w500/"
+                    + poster_path
+                )
 
-            return full_path
+    except:
+        return None
 
     return None
 
@@ -95,16 +122,16 @@ def fetch_poster(movie_name):
 movie_list = similarity_df.columns.tolist()
 
 selected_movie = st.selectbox(
-    "🔍 Search or Select a Movie",
+    "Search Movie",
     movie_list
 )
 
 # ---------------- BUTTON ----------------
-if st.button("🎯 Recommend Movies"):
+if st.button("Recommend"):
 
     recommendations = recommend_movies(selected_movie)
 
-    st.subheader("🎥 Recommended Movies")
+    st.subheader("Recommended Movies")
 
     cols = st.columns(5)
 
@@ -117,4 +144,7 @@ if st.button("🎯 Recommend Movies"):
             if poster:
                 st.image(poster)
 
-            st.write(movie)
+            st.markdown(
+                f"<div class='movie-name'>{movie}</div>",
+                unsafe_allow_html=True
+            )
