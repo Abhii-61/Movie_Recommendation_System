@@ -4,6 +4,15 @@ A Machine Learning-powered Movie Recommendation System built using **Python**, *
 
 ---
 
+# 🚀 Live Demo
+
+
+```bash
+https://movierecommendationsystem-vkms6dwubjdbp7cdnkdy8z.streamlit.app/
+```
+
+---
+
 
 # 📌 Features
 
